@@ -116,10 +116,33 @@ def main() -> None:
     ap.add_argument("--sufijo", default=None)
     ap.add_argument("--por-red", action="store_true",
                     help="corre scripts/172 (un p por faceta, por red) en vez de 170 y 171")
+    ap.add_argument("--atenuacion", action="store_true",
+                    help="corre scripts/176 sobre el umbral y la escalera de este sufijo")
     ap.add_argument("--calibracion", action="store_true",
                     help="corre scripts/173 (inyeccion de senal) con el mismo ajuste")
     a = ap.parse_args()
     suf = a.sufijo or ("tuned" if a.max_features == "tune" else f"mtry{a.max_features}")
+    if a.atenuacion:
+        # scripts/176 no ajusta nada: lee el umbral y la escalera. Se le dan los de este sufijo.
+        m176 = _importar("176_atenuacion")
+        leer = pd.read_csv
+        cambio = {"calibracion_umbral.csv": f"calibracion_umbral_{suf}.csv",
+                  "escala_por_red.csv": f"escala_por_red_{suf}.csv"}
+        m176.pd.read_csv = lambda p, *x, **k: leer(
+            Path(p).with_name(cambio.get(Path(p).name, Path(p).name)), *x, **k)
+        # 176 escribe los supervivientes con nombre fijo: se guarda el de la corrida
+        # principal, se deja correr, y el nuevo pasa a llevar el sufijo.
+        fijo = TABLAS / "calibracion_supervivientes.csv"
+        previo = fijo.read_bytes() if fijo.exists() else None
+        try:
+            sys.argv = [sys.argv[0], "--salida", str(TABLAS / f"calibracion_atenuacion_{suf}.csv")]
+            m176.main()
+            fijo.replace(TABLAS / f"calibracion_supervivientes_{suf}.csv")
+        finally:
+            m176.pd.read_csv = leer
+            if previo is not None:
+                fijo.write_bytes(previo)
+        return
     if a.calibracion:
         # La calibracion describe al estimador solo si lo ajusta igual que la escalera.
         m173 = _importar("173_calibracion_inyeccion")
