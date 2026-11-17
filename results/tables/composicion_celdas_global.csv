@@ -1,0 +1,5 @@
+lado_km,celdas,celdas_con_min,parcelas,celdas_3ubic,parcelas_3ubic,bioma_mayor,frac_bioma_mayor,biomas_con_min_test,country_mayor,country_frac,country_n,dataset_mayor,dataset_frac,dataset_n,lat_min,lat_max
+1,8867,989,4293,875,3861,Subtropics with year-round rain,0.3305380852550664,7,Brazil,0.2650826927556487,42,Brazil_forest,0.2650826927556487,43,-42.66006,67.31871
+2,7797,1147,5553,1032,5143,Subtropics with year-round rain,0.3086619845128759,9,Brazil,0.21411849450747344,44,Brazil_forest,0.21411849450747344,44,-42.66006,67.31871
+5,6217,1340,7425,1261,7137,Subtropics with year-round rain,0.30828282828282827,9,Brazil,0.16026936026936026,49,Brazil_forest,0.16026936026936026,50,-42.66013,67.31871
+10,4871,1456,9061,1393,8828,Subtropics with year-round rain,0.33108928374351615,9,Australia,0.1844167310451385,51,Australia,0.1844167310451385,52,-43.15383,67.31871
