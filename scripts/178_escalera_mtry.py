@@ -116,12 +116,33 @@ def main() -> None:
     ap.add_argument("--sufijo", default=None)
     ap.add_argument("--por-red", action="store_true",
                     help="corre scripts/172 (un p por faceta, por red) en vez de 170 y 171")
+    ap.add_argument("--figuras", action="store_true",
+                    help="corre scripts/174 sobre las tablas de este sufijo")
     ap.add_argument("--atenuacion", action="store_true",
                     help="corre scripts/176 sobre el umbral y la escalera de este sufijo")
     ap.add_argument("--calibracion", action="store_true",
                     help="corre scripts/173 (inyeccion de senal) con el mismo ajuste")
     a = ap.parse_args()
     suf = a.sufijo or ("tuned" if a.max_features == "tune" else f"mtry{a.max_features}")
+    if a.figuras:
+        # scripts/174 lee y escribe con nombres fijos. Se le presta una carpeta con las tablas
+        # de este sufijo bajo los nombres que espera, y las figuras salen con el sufijo.
+        import shutil
+        import tempfile
+        m174 = _importar("174_figuras_escalera")
+        guardar = m174.fg.save_figure
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for n in ("escala_por_red", "calibracion_umbral"):
+                shutil.copy(TABLAS / f"{n}_{suf}.csv", tmp / f"{n}.csv")
+            m174.TABLAS = tmp
+            m174.fg.save_figure = lambda fig, name, *x, **k: guardar(fig, f"{name}_{suf}", *x, **k)
+            try:
+                m174.main()
+            finally:
+                m174.fg.save_figure = guardar
+            shutil.copy(tmp / "escalera_figura.csv", TABLAS / f"escalera_figura_{suf}.csv")
+        return
     if a.atenuacion:
         # scripts/176 no ajusta nada: lee el umbral y la escalera. Se le dan los de este sufijo.
         m176 = _importar("176_atenuacion")
