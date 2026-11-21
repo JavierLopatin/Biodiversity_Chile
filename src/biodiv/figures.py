@@ -38,11 +38,161 @@ INDEX_LABELS = {
 }
 
 
-def set_paper_style(base_size: int = 9) -> None:
+# =====================================================================================
+# REGISTRO DE CODIFICACION VISUAL
+#
+# Una sola gramatica para todas las figuras del paper. Antes cada script definia sus hex y
+# derivaban: la extension global salia purpura `#6B4E9B` en `138_figura_escalas`, rombo rojo
+# `#C0392B` en `140_figura_optimismo` y circulo hueco en `117_figure_fig03_variante`. Y peor:
+# `138` usaba el COLOR para la extension mientras `145` lo usaba para la linea base, o sea el
+# mismo canal visual con dos significados en el mismo paper.
+#
+#   EL COLOR Y LA FORMA dicen EN QUE EXTENSION  -- local, regional, nacional, global
+#   EL PANEL dice CONTRA QUE se compara         -- `a` sobre ubicacion, `b` sobre clima
+#   EL TRAZO dice contra que, cuando la linea base tiene que ir como serie y no como panel
+#   EL RELLENO dice SI ES NUESTRO POOL          -- lleno Chile, hueco la replica independiente
+#
+# La extension se lleva el color porque es la dimension que el autor pidio mantener estable
+# figura a figura, y porque en tres de las cinco figuras de margen la linea base ya va en
+# paneles separados, asi que no necesita color para distinguirse.
+#
+# Las familias de facetas NO llevan color: van como filas o como paneles.
+# =====================================================================================
+
+#: Color, forma, trazo y relleno por extension. El global va SIEMPRE purpura y SIEMPRE rombo
+#: hueco, en todas las figuras del paper.
+#:
+#: Los cuatro colores salen de Okabe-Ito y el cuarteto se eligio por busqueda exhaustiva sobre
+#: los siete, simulando las tres dicromacias con las matrices de Brettel-Vienot y midiendo la
+#: separacion en CIE Lab. Resultado: peor par dE = 27,9, con el umbral practico de confusion en
+#: 10 y el de lectura comoda en 20. Dos restricciones ademas del contraste:
+#:
+#:   - sin rojo en el conjunto, porque NComms veta explicitamente el par rojo/verde
+#:   - sin negro, que a este tamano de marcador se confunde con la tinta del cero
+#:
+#: El cuarteto azul/verde/naranja/purpura que parecia obvio NO pasa: `#009E73` y `#0072B2`
+#: colapsan bajo tritanopia a dE = 8,6, o sea regional y nacional serian el mismo color.
+EXTENT = {
+    "local":    dict(color="#E69F00", marker="v", ls=(0, (1, 1.6)),     ms=4.2, fill=True,
+                     label=r"local, 2.0$^\circ$"),
+    "regional": dict(color="#56B4E9", marker="s", ls=(0, (4, 2)),       ms=4.2, fill=True,
+                     label=r"regional, 8.0$^\circ$"),
+    "national": dict(color="#009E73", marker="o", ls="-",               ms=5.0, fill=True,
+                     label=r"national, 24.3$^\circ$"),
+    "global":   dict(color="#CC79A7", marker="D", ls=(0, (5, 2, 1, 2)), ms=4.6, fill=False,
+                     label="global, sPlotOpen"),
+}
+EXTENT_ORDER = ["local", "regional", "national", "global"]
+
+#: Linea base. Va por panel donde se puede; donde tiene que ir como serie dentro de un panel,
+#: la distingue el TRAZO y el marcador secundario, nunca el color, que ya es de la extension.
+BASELINE = {
+    "location":    dict(ls="-",             marker="o", label="over location (lon, lat, elevation)"),
+    "climate":     dict(ls=(0, (4, 2)),     marker="s", label="over climate"),
+    "reflectance": dict(ls=(0, (1, 1.6)),   marker="^", label="reflectance alone"),
+}
+
+#: Tintas neutras: el cero, la rejilla y los filetes. No codifican nada.
+NEUTRAL = dict(zero="#333333", grid="#9A9A9A", hair="#D9D9D9", ink="#1A1A1A")
+
+#: Divergente para cantidades con signo. `PuOr` en vez de `RdBu` para no meter rojo, y nunca
+#: un arcoiris: "Use of the rainbow color scale should be avoided."
+DIVERGING = "PuOr_r"
+
+
+def ladder(ax, ys, extents, *, dash="-", label=None, lw=1.3, neutral=None, **kw):
+    """Una serie en un panel cuyo EJE X es la extension, no el color.
+
+    Es el unico caso donde la regla general no alcanza: el panel recorre las cuatro
+    extensiones, asi que no hay una extension de la cual heredar el color. La solucion
+    mantiene la codificacion en vez de inventar otra: la linea que une los puntos va en tinta
+    neutra con el trazo de la serie --continuo sobre ubicacion, discontinuo sobre clima-- y
+    cada PUNTO lleva el color, el marcador y el relleno de su propia extension. Asi este panel
+    es el que le ensena al lector las cuatro extensiones, y el resto de las figuras las reusa.
+
+    `ys` y `extents` van en el mismo orden que las posiciones de `x`. Devuelve el proxy de
+    leyenda para la serie, porque el marcador cambia punto a punto y la leyenda necesita uno.
+    """
+    from matplotlib.lines import Line2D
+    neutral = neutral or NEUTRAL["grid"]
+    xs = range(len(ys))
+    ax.plot(xs, ys, ls=dash, color=neutral, lw=lw, zorder=2, **kw)
+    for x, y, e in zip(xs, ys, extents):
+        if y is None or y != y:
+            continue
+        ax.plot([x], [y], zorder=3, **style(e))
+    return Line2D([], [], ls=dash, color=neutral, lw=lw, marker="none", label=label)
+
+
+def shades(extent: str, n: int) -> list[str]:
+    """`n` variantes de luminosidad del color de una extension, de oscuro a claro.
+
+    Para los paneles donde varias series conviven a UNA sola extension --dos lineas base en
+    el mismo eje, cuatro nulos en el mismo barrido--. Ahi el color ya esta tomado por la
+    extension, asi que las series se separan por luminosidad, trazo y marcador. Una rampa
+    dentro de un mismo tono es segura para daltonismo por construccion: la luminosidad es el
+    canal que las tres dicromacias conservan intacto.
+    """
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(*[int(EXTENT[extent]["color"][i:i + 2], 16) / 255
+                                    for i in (1, 3, 5)])
+    if n == 1:
+        return [EXTENT[extent]["color"]]
+    lo, hi = max(0.18, l - 0.22), min(0.80, l + 0.26)
+    out = []
+    for k in range(n):
+        lk = lo + (hi - lo) * k / (n - 1)
+        r, g, b = colorsys.hls_to_rgb(h, lk, s)
+        out.append("#%02X%02X%02X" % tuple(round(v * 255) for v in (r, g, b)))
+    return out
+
+
+def style(extent: str | None = None, baseline: str | None = None, *, line: bool = False,
+          **kw) -> dict:
+    """Los kwargs de `ax.plot` para una serie, segun el registro de arriba.
+
+    La extension aporta color, marcador y relleno; la linea base aporta el trazo, y solo
+    importa cuando dos lineas base comparten un panel. `line=False` deja la serie en
+    marcadores sueltos, que es lo correcto cuando los puntos no estan unidos por una curva
+    medida. Cualquier kwarg extra pisa al registro.
+    """
+    out: dict = {}
+    if extent is not None:
+        e = EXTENT[extent]
+        out.update(color=e["color"], markeredgecolor=e["color"],
+                   marker=e["marker"], markersize=e["ms"])
+        out["linestyle"] = e["ls"] if line else "none"
+        if not e["fill"]:
+            out.update(markerfacecolor="white", markeredgewidth=1.4)
+    if baseline is not None and line:
+        out["linestyle"] = BASELINE[baseline]["ls"]
+    out.update(kw)
+    return out
+
+
+#: Cuerpo de la letra de panel. Va POR ENCIMA del rango de 5--8 pt que Nature Communications
+#: pide para el texto de figura: ese rango es para rotulos y ejes, y la letra de panel es
+#: navegacion, no dato. A 9 pt (el `axes.titlesize` heredado) no se despegaba de los ejes.
+PANEL_SIZE = 11
+
+
+def panel(ax, letra: str, *, size: int = PANEL_SIZE) -> None:
+    """La letra de panel, del mismo cuerpo en todas las figuras del paper.
+
+    Existe como funcion y no como rcParam porque `axes.titlesize` tambien gobierna los
+    titulos de eje, y la letra tiene que poder crecer sin arrastrarlos.
+    """
+    ax.set_title(letra, loc="left", fontweight="bold", fontsize=size)
+
+
+def set_paper_style(base_size: int = 8) -> None:
     """Typography and line weights sized for a single journal column.
 
     Fonts stay as text in the PDF (``pdf.fonttype = 42``) so the typesetter can restyle or
     search them; the default Type 3 encoding breaks both.
+
+    `base_size` es 8 porque Nature Communications pide entre 5 y 8 pt al tamano de
+    impresion, y estaba en 9. Los rotulos derivados quedan en 7 y 7, dentro del rango.
     """
     mpl.rcParams.update({
         "figure.dpi": 120,
@@ -52,7 +202,9 @@ def set_paper_style(base_size: int = 9) -> None:
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "font.family": "sans-serif",
-        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        # Nature Communications: "Use the same typeface (Arial or Helvetica) for all
+        # figures". DejaVu estaba primero y se llevaba todas las figuras.
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
         "font.size": base_size,
         "axes.titlesize": base_size + 1,
         "axes.labelsize": base_size,
@@ -185,7 +337,9 @@ def scalebar(ax, length_km: float = 100, loc=(0.06, 0.06)):
             ha="center", va="bottom", fontsize=7)
 
 
-def heatmap(ax, M, xlabels, ylabels, cmap="RdBu_r", vmin=-1, vmax=1,
+
+
+def heatmap(ax, M, xlabels, ylabels, cmap=DIVERGING, vmin=-1, vmax=1,
             annot: bool = True, fmt: str = "{:.2f}", fontsize: int = 6):
     """Vector heatmap via pcolormesh, so the figure can still be exported as PDF."""
     M = np.asarray(M, dtype=float)

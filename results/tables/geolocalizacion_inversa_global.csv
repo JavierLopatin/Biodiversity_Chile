@@ -1,0 +1,6 @@
+stack,esquema,mediana_km,p90_km,rmse_km,procedencia
+piso_vecino,bloques_100km,36,108,,pop-os 2026-10-13 results/geoloc_inversa_100km
+clima,bloques_100km,105,1775,2141,pop-os 2026-10-13 results/geoloc_inversa_100km
+gm_clima_topo,bloques_100km,123,1732,2220,pop-os 2026-10-13 results/geoloc_inversa_100km
+gm,bloques_100km,620,5850,3645,pop-os 2026-10-13 results/geoloc_inversa_100km
+centroide,bloques_100km,9829,,,pop-os 2026-10-13 results/geoloc_inversa_100km

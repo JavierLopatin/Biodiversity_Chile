@@ -1,0 +1,10 @@
+rango,metodo,eje,dom_share,eta2_bioma,procedencia
+especie,PCoA Hellinger,1,0.775,0.577,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+especie,PCoA Hellinger,2,0.883,0.015,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+especie,PCoA Hellinger,3,0.764,0.196,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+especie,Isomap,1,0.775,0.527,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+especie,Isomap,2,0.905,0.293,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+especie,Isomap,3,0.796,0.084,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+genero,PCoA Hellinger,1,0.439,0.235,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+genero,PCoA Hellinger,2,0.466,0.136,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+genero,PCoA Hellinger,3,0.336,0.398,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"

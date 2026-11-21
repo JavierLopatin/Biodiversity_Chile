@@ -1,0 +1,61 @@
+faceta,modelo,nulo,km,margen,n_bloques,procedencia
+hill_q0,amb+lsat,coords_elev,20,0.028,3344.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q0,amb+lsat,coords_elev,50,0.036,1679.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q0,amb+lsat,coords_elev,100,0.047,909.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q0,amb+lsat,coords_elev,200,0.033,458.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q0,amb+lsat,coords_elev,500,0.132,176.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q0,amb+lsat,coords_elev,1000,0.096,85.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q1,amb+lsat,coords_elev,20,0.012,2992.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q1,amb+lsat,coords_elev,50,0.015,1533.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q1,amb+lsat,coords_elev,100,0.026,820.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q1,amb+lsat,coords_elev,200,0.055,401.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q1,amb+lsat,coords_elev,500,0.052,143.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+hill_q1,amb+lsat,coords_elev,1000,0.275,67.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_dis,amb+lsat,coords_elev,20,0.072,3338.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_dis,amb+lsat,coords_elev,50,0.056,1677.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_dis,amb+lsat,coords_elev,100,0.079,908.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_dis,amb+lsat,coords_elev,200,0.06,457.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_dis,amb+lsat,coords_elev,500,0.086,176.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_dis,amb+lsat,coords_elev,1000,0.071,85.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_eve,amb+lsat,coords_elev,20,0.007,3262.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_eve,amb+lsat,coords_elev,50,-0.013,1636.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_eve,amb+lsat,coords_elev,100,-0.01,885.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_eve,amb+lsat,coords_elev,200,-0.027,451.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_eve,amb+lsat,coords_elev,500,-0.016,173.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_eve,amb+lsat,coords_elev,1000,-0.035,83.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_div,amb+lsat,coords_elev,20,0.077,3112.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_div,amb+lsat,coords_elev,50,0.093,1565.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_div,amb+lsat,coords_elev,100,0.054,845.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_div,amb+lsat,coords_elev,200,0.059,423.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_div,amb+lsat,coords_elev,500,0.067,166.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+fd_div,amb+lsat,coords_elev,1000,0.07,82.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mpd_abund,amb+lsat,coords_elev,20,0.096,3331.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mpd_abund,amb+lsat,coords_elev,50,0.095,1674.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mpd_abund,amb+lsat,coords_elev,100,0.131,907.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mpd_abund,amb+lsat,coords_elev,200,0.129,458.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mpd_abund,amb+lsat,coords_elev,500,0.128,176.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mpd_abund,amb+lsat,coords_elev,1000,0.198,85.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mntd_abund,amb+lsat,coords_elev,20,0.077,3331.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mntd_abund,amb+lsat,coords_elev,50,0.056,1674.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mntd_abund,amb+lsat,coords_elev,100,0.061,907.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mntd_abund,amb+lsat,coords_elev,200,0.045,458.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mntd_abund,amb+lsat,coords_elev,500,0.047,176.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+mntd_abund,amb+lsat,coords_elev,1000,0.019,85.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+gdum_uniqueness,amb+lsat,coords_elev,20,0.086,3344.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+gdum_uniqueness,amb+lsat,coords_elev,50,0.106,1679.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+gdum_uniqueness,amb+lsat,coords_elev,100,0.11,909.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+gdum_uniqueness,amb+lsat,coords_elev,200,0.087,458.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+gdum_uniqueness,amb+lsat,coords_elev,500,0.095,176.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+gdum_uniqueness,amb+lsat,coords_elev,1000,0.044,85.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+lcbd_ecoregion,amb+lsat,coords_elev,20,0.036,3202.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+lcbd_ecoregion,amb+lsat,coords_elev,50,0.069,1578.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+lcbd_ecoregion,amb+lsat,coords_elev,100,0.082,831.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+lcbd_ecoregion,amb+lsat,coords_elev,200,0.097,405.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+lcbd_ecoregion,amb+lsat,coords_elev,500,0.052,154.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+lcbd_ecoregion,amb+lsat,coords_elev,1000,0.063,75.0,pop-os 2026-10-13 rf_sweep_coordselev_metricas.csv
+MEDIA_9,landsat,coords_elev,20,-0.044,,"pop-os 2026-10-13, media sobre 9 facetas"
+MEDIA_9,landsat,coords_elev,50,-0.031,,"pop-os 2026-10-13, media sobre 9 facetas"
+MEDIA_9,landsat,coords_elev,100,-0.017,,"pop-os 2026-10-13, media sobre 9 facetas"
+MEDIA_9,landsat,coords_elev,200,-0.016,,"pop-os 2026-10-13, media sobre 9 facetas"
+MEDIA_9,landsat,coords_elev,500,0.023,,"pop-os 2026-10-13, media sobre 9 facetas"
+MEDIA_9,landsat,coords_elev,1000,0.052,,"pop-os 2026-10-13, media sobre 9 facetas"

@@ -1,0 +1,8 @@
+dataset,protocolo,margen_<0.5,margen_0.5-1,margen_1-2,margen_2-5,margen_>5,procedencia
+Chile,bloques,0.0328,0.0092,0.0137,0.0104,0.0145,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental
+Chile,aleatorio,0.0063,0.0011,-0.0,0.0066,0.0144,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental
+sPlotOpen,bloques,0.024,0.033,0.03,0.027,0.047,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental
+sPlotOpen,aleatorio,-0.002,-0.022,0.029,0.033,0.036,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental
+Chile,gana_amb+lsat,0.1633,0.092,0.0454,0.0148,0.0032,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental
+Chile,gana_ambiental,0.1816,0.0996,0.0609,0.0186,0.0031,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental
+Chile,gana_coords_elev,0.2433,0.1264,0.0928,0.0216,0.0322,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (scripts/163) y densidad_global.csv; margen de amb+lsat sobre ambiental

@@ -24,8 +24,41 @@ duplicadas.
 SES si hace su trabajo, y responde una pregunta que el paper si hace: si la estructura
 filogenetica es predecible MAS ALLA de la riqueza.
 
-Los cuatro ejes de PCoA no estan en `FAMILIAS` porque el texto principal usa Isomap; viven en
-`PCOA` y entran solo en el suplemento.
+UNA SOLA ORDENACION, Y UNA SOLA FORMA (decision del 2026-10-13)
+--------------------------------------------------------------
+El texto principal usa Isomap sobre PRESENCIA/AUSENCIA, ejes 1 a 3. Antes llevaba seis ejes
+--p/a y frecuencia-- y ademas convivia con cuatro de PCoA, asi que el lector encontraba cuatro
+sistemas de ordenacion repartidos entre texto, tablas y suplemento.
+
+La forma de frecuencia sale por una razon de datos y no de resultados: depende del parametro de
+abundancia, y en este pool ese parametro no es uno sino tres --cobertura en 546 parcelas,
+conteo en 479 y area basal en 3--. Es la misma heterogeneidad de protocolo que el paper elimina
+al definir la especie, reaparecida en la matriz de disimilitud. La forma p/a no depende de el y
+ademas cubre mas parcelas (3.094 contra 3.040). La decision se tomo sobre esas cifras, antes de
+mirar los margenes de cada forma.
+
+PCoA e Isomap-frecuencia siguen calculandose y viven en el suplemento: el primero sostiene la
+eleccion de metodo, el segundo la de forma.
+
+DARK DIVERSITY AL SUPLEMENTO (decision del 2026-10-13)
+------------------------------------------------------
+No sale por ser dificil de explicar sino porque no es evidencia independiente. `DarkDiv`
+hipergeometrico (script 55) la estima DESDE la matriz de co-ocurrencia, asi que es composicion
+calculada desde composicion y reportada como un conteo. Se ve en las correlaciones sobre el
+pool lenoso (n = 3.094):
+
+    rho(dark, Isomap 1) = +0,675     rho(dark, Isomap 3) = -0,497
+    rho(dark, riqueza)  = +0,214
+
+O sea no es una medida de cantidad disfrazada de otra cosa --con la riqueza casi no habla-- sino
+un gradiente composicional. Su unica celda significativa es sobre clima (+0,034, q = 0,007);
+sobre ubicacion no pasa (+0,013, q = 0,47). Esa celda ya la dicen la ordenacion y LCBD, y es
+ademas la unica faceta sin contraparte en la replica global, que no la calcula.
+
+Queda escrito aqui el contraargumento, porque es real: es la unica variable de tipo CANTIDAD
+con margen positivo sobre clima, y sacarla del texto principal se puede leer como sacar el caso
+incomodo. Por eso va al suplemento con el rho a la vista y no se borra: lo que explica su
+margen positivo es su contenido composicional, asi que confirma la tesis en vez de debilitarla.
 """
 
 from __future__ import annotations
@@ -37,12 +70,42 @@ FAMILIAS: list[tuple[str, list[str]]] = [
                       "mpd_unified", "mntd_unified", "ses_pd_unified"]),
     ("Compositional uniqueness", ["lcbd_count_sorensen", "lcbd_pa_unified",
                                   "lcbd_freq_unified"]),
-    ("Dark diversity", ["dark_n_unified"]),
     ("Floristic composition (ordination)", ["isomap1_pa_unified", "isomap2_pa_unified",
-                                            "isomap3_pa_unified", "isomap1_freq_unified",
-                                            "isomap2_freq_unified", "isomap3_freq_unified"]),
+                                            "isomap3_pa_unified"]),
 ]
 ORDEN: list[str] = [f for _, fs in FAMILIAS for f in fs]
+
+#: La familia de cada faceta. Es la inversion de `FAMILIAS` y escribe la columna `familia` de
+#: las tablas del paper; estaba calculada a mano en dos scripts, que es el mismo problema que
+#: este modulo existe para resolver.
+FAMILIA_DE: dict[str, str] = {f: n for n, fs in FAMILIAS for f in fs}
+
+#: LA ESCALERA ANIDADA de conjuntos de predictores, en orden de inclusion. Cada uno contiene al
+#: anterior, asi que la diferencia entre dos aisla el bloque que se agrego y nada mas. Es
+#: vocabulario del paper igual que `FAMILIAS`, no detalle de un script: `scripts/170`, `171`,
+#: `172` y `173` tienen que estar de acuerdo sobre que contrastes existen, o escriben tablas
+#: que no se pueden unir.
+ESCALERA: list[str] = ["coords_elev", "coords_elev+amb", "coords_elev+gm",
+                       "coords_elev+amb+gm"]
+
+#: (nombre del peldano, conjunto CON el bloque, conjunto SIN el bloque). La distincion que el
+#: manuscrito confundia: estas son comparaciones de APORTE, entre conjuntos anidados. Las que
+#: el texto reporta hoy son de SUSTITUCION --- `ambiental` no lleva lon/lat --- y una
+#: sustitucion no contesta si un bloque aporta.
+PELDANOS: list[tuple[str, str, str]] = [
+    ("clima sobre ubicacion",        "coords_elev+amb",    "coords_elev"),
+    ("sensor sobre ubicacion",       "coords_elev+gm",     "coords_elev"),
+    ("sensor sobre ubicacion+clima", "coords_elev+amb+gm", "coords_elev+amb"),
+    ("clima dado el sensor",         "coords_elev+amb+gm", "coords_elev+gm"),
+]
+
+#: EL PELDANO QUE DECIDE: que anade la reflectancia sobre posicion Y clima. Vive aqui, y no en
+#: cada script, porque esta cadena se hashea dentro de la semilla del bootstrap en
+#: `scripts/172` (`BQ.semilla_prueba(fac, nombre, esc, radio, estrato)`): reescribirla re-sortea
+#: todas las replicas y mueve todos los $p$ sin tocar un estimador. Es vocabulario congelado.
+#: Un sitio que se olvide de actualizarla no falla: selecciona un marco vacio y escribe una
+#: tabla vacia, que es el modo de fallo mas caro de los dos.
+DECIDE: str = PELDANOS[2][0]
 
 #: Fuera del texto principal, con el motivo. No se borran del pipeline: siguen calculandose y
 #: siguen en el suplemento, pero no entran en figuras, tablas ni familias de correccion.
@@ -51,8 +114,15 @@ EXCLUIDAS = {
     "ses_mntd_unified": "redundante con MNTD (rho 0,874); el SES no quita la dependencia",
 }
 
-#: Ordenacion del suplemento.
+#: Ordenaciones del suplemento: PCoA sostiene la eleccion de metodo y la forma de frecuencia
+#: la de forma. Siguen en el pipeline; no entran en figuras, tablas ni familias de correccion.
 PCOA = ["pcoa1_pa_unified", "pcoa2_pa_unified", "pcoa1_freq_unified", "pcoa2_freq_unified"]
+SUPLEMENTO = {
+    "isomap1_freq_unified": "forma de frecuencia: depende del parametro de abundancia",
+    "isomap2_freq_unified": "forma de frecuencia: depende del parametro de abundancia",
+    "isomap3_freq_unified": "forma de frecuencia: depende del parametro de abundancia",
+    "dark_n_unified": "composicion calculada desde composicion (rho 0,675 con Isomap 1)",
+}
 
 LAB: dict[str, str] = {
     "hill_q0_unified": r"Richness $q_0$ (raw)",

@@ -1,0 +1,11 @@
+dataset,conjunto,opt_<0.5,opt_0.5-1,opt_1-2,opt_2-5,opt_>5,procedencia
+Chile,coords,0.2289,0.133,0.1189,0.0263,0.0316,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+sPlotOpen,coords,0.326,0.167,0.135,0.056,0.016,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+Chile,coords_elev,0.2212,0.1133,0.0765,0.0203,0.0184,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+sPlotOpen,coords_elev,0.255,0.162,0.1,0.058,0.011,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+Chile,ambiental,0.1922,0.0996,0.0565,0.0163,0.0023,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+sPlotOpen,ambiental,0.226,0.166,0.076,0.04,0.01,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+Chile,amb+lsat,0.1525,0.0926,0.0487,0.0172,0.0036,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+sPlotOpen,amb+lsat,0.201,0.108,0.062,0.033,0.005,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+Chile,landsat,0.1191,0.0629,0.0211,0.0101,0.0075,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"
+sPlotOpen,landsat,0.193,0.057,0.04,0.023,0.001,"scripts/160_figuras_v4.py desde optimismo_conjuntos.csv (Chile, scripts/163) y densidad_global.csv km=20; mediana entre respuestas"

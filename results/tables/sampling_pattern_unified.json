@@ -1,0 +1,34 @@
+{
+  "plots": "plots_unified.parquet",
+  "folds": "cv_folds_unified_block20.parquet",
+  "domain_covers_plots": 0.5070921985815603,
+  "pattern": {
+    "label": "clustered",
+    "clark_evans_R": 0.678,
+    "n_samples": 3102,
+    "n_domain": 16950,
+    "area_km2": 249177.7,
+    "Gj_p5_km": 0.057,
+    "Gj_p25_km": 0.364,
+    "Gj_p50_km": 1.91,
+    "Gj_p75_km": 4.08,
+    "Gj_p95_km": 9.845,
+    "Gij_p5_km": 1.548,
+    "Gij_p25_km": 4.338,
+    "Gij_p50_km": 8.577,
+    "Gij_p75_km": 16.687,
+    "Gij_p95_km": 35.482,
+    "median_ratio_Gij_Gj": 4.49,
+    "ks_stat": 0.532,
+    "ks_p": 0.0
+  },
+  "schemes": [
+    {
+      "scheme": "kfold5_block20_unified",
+      "n": 3102,
+      "p50_km": 9.016001192875002,
+      "p95_km": 21.26622401318127,
+      "vs_Gij": 1.0511669252913285
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+bioma,n,pares_especie,pares_genero,procedencia
+TODOS,13389,0.076,0.348,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Subtropics year-round rain,4475,0.225,0.543,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Dry tropics/subtropics,2248,0.155,0.51,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Tropics summer rain,2094,0.167,0.396,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Tropics year-round rain,1325,0.151,0.361,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Boreal,1107,0.576,0.881,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Temperate,1048,0.38,0.756,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Subtropics winter rain,774,0.303,0.554,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Dry midlatitudes,182,0.271,0.515,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Polar,104,0.985,1.0,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"
+Alpine,32,0.2,0.438,"pop-os scripts/06j_diag_composicion.py 2026-10-17, results/diag_composicion/{ejes,pares_bioma}.csv; sPlotOpen n=13.389"

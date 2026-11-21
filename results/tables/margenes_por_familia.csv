@@ -1,0 +1,9 @@
+familia,dataset,n,margen,sig,procedencia
+Taxonomic,Chile,4,0.0004,0,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Phylogenetic,Chile,6,0.0216,1,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Uniqueness,Chile,3,0.06,3,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Composition,Chile,3,0.0408,3,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Taxonomic,sPlotOpen,2,0.0032,0,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Phylogenetic,sPlotOpen,2,0.0441,2,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Functional,sPlotOpen,3,0.0323,2,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"
+Uniqueness,sPlotOpen,2,0.0293,1,"scripts/160_figuras_v4.py desde significancia_incremento_clima.csv y global_rf_sweep.csv km=20; margen sobre clima+topografia, mediana por familia"

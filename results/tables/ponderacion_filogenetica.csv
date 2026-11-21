@@ -1,0 +1,5 @@
+metrica,rho_pa_vs_abundancia,rho_con_riqueza_pa,rho_con_riqueza_abund,procedencia
+MPD,0.7,0.28,0.48,"pop-os scripts/06h_ses_phylo.py --pa 2026-10-17, validado contra picante en 30 parcelas (max |dif| 2e-5); n=13.284 parcelas de sPlotOpen"
+MNTD,0.7,-0.57,-0.4,"pop-os scripts/06h_ses_phylo.py --pa 2026-10-17, validado contra picante en 30 parcelas (max |dif| 2e-5); n=13.284 parcelas de sPlotOpen"
+SES MPD,0.89,,,"pop-os scripts/06h_ses_phylo.py --pa 2026-10-17, validado contra picante en 30 parcelas (max |dif| 2e-5); n=13.284 parcelas de sPlotOpen"
+SES MNTD,0.61,,,"pop-os scripts/06h_ses_phylo.py --pa 2026-10-17, validado contra picante en 30 parcelas (max |dif| 2e-5); n=13.284 parcelas de sPlotOpen"

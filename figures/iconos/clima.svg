@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<g fill="none" stroke="#3B4A5A" stroke-width="4">
+<path d="M18 40 C10 40 10 27 20 27 C21 16 40 14 43 25 C53 24 55 40 46 40 Z" fill="#E6EDF4"/>
+<line x1="24" y1="48" x2="21" y2="58" stroke="#D4842A"/>
+<line x1="34" y1="48" x2="31" y2="60" stroke="#D4842A"/>
+<line x1="44" y1="48" x2="41" y2="58" stroke="#D4842A"/></g>
+</svg>

@@ -1,0 +1,12 @@
+escala,estrato,n_facetas,n_mediano,n_min,n_max,celdas_medianas,frac_de_todas,procedencia
+1 km,parcelas_cl,16,510.0,114,624,92.0,0.9883720930232558,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+1 km,todas,16,516.0,117,630,94.0,1.0,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+10 km,living_trees,16,615.0,189,940,148.0,0.38727959697733,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+10 km,parcelas_cl,16,827.0,197,945,74.0,0.5207808564231738,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+10 km,todas,16,1588.0,409,2009,250.0,1.0,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+2 km,parcelas_cl,16,660.0,159,777,101.0,0.9593023255813954,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+2 km,todas,16,688.0,168,808,110.0,1.0,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+5 km,living_trees,10,323.0,197,330,92.0,0.3188548864758144,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+5 km,parcelas_cl,16,768.0,193,878,85.5,0.7581441263573544,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+5 km,todas,16,1013.0,247,1260,149.0,1.0,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"
+global,todas,16,2519.0,871,3080,1.0,1.0,"scripts/175_composicion_celdas.py desde escala_por_red.csv, peldano 'sensor sobre ubicacion+clima'; poblacion efectiva, no geometrica"

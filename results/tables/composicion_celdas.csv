@@ -1,0 +1,6 @@
+escala,radio_km,celdas,celdas_con_min,parcelas_en_celdas,frac_parcelas_cl,n_parcelas_cl,n_living_trees,celdas_puras_pcl,celdas_puras_lt,parcelas_puras_pcl,parcelas_puras_lt,lat_min,lat_max,procedencia
+global,,1,1,3102,0.3488072211476467,1082,2020,,,,,-54.9745967022927,-30.24992920735592,"scripts/175_composicion_celdas.py sobre el pool de 3102 parcelas, MIN_CELDA=3, pureza 0.8"
+1 km,1.0,2498,110,630,0.9952380952380953,627,3,108.0,0.0,624.0,0.0,-36.23178060034465,-31.279562320122476,"scripts/175_composicion_celdas.py sobre el pool de 3102 parcelas, MIN_CELDA=3, pureza 0.8"
+2 km,2.0,2249,125,811,0.9630086313193588,781,30,115.0,8.0,780.0,25.0,-52.4700772514597,-30.256561843300116,"scripts/175_composicion_celdas.py sobre el pool de 3102 parcelas, MIN_CELDA=3, pureza 0.8"
+5 km,5.0,1744,198,1266,0.7101105845181674,899,367,90.0,94.0,878.0,330.0,-54.9456796902573,-30.24992920735592,"scripts/175_composicion_celdas.py sobre el pool de 3102 parcelas, MIN_CELDA=3, pureza 0.8"
+10 km,10.0,1151,325,2013,0.5002483854942872,1007,1006,78.0,216.0,946.0,911.0,-54.9456796902573,-30.24992920735592,"scripts/175_composicion_celdas.py sobre el pool de 3102 parcelas, MIN_CELDA=3, pureza 0.8"

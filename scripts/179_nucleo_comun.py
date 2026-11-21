@@ -7,8 +7,8 @@ respuesta por respuesta si. El criterio es mecanico --- "presente en ambos datas
 conjuntos completos van al suplemento con su propia correccion.
 
     respuesta                    Chile                  sPlotOpen
-    Richness                     hill_q0_unified        hill_q0
-    Diversity, q = 1             td_inext_q1            hill_q1
+    Species richness             hill_q0_unified        hill_q0
+    Shannon diversity (q = 1)    td_inext_q1            hill_q1
     Mean phylogenetic distance   mpd_unified            mpd_abund
     Nearest-taxon distance       mntd_unified           mntd_abund
     Compositional uniqueness     lcbd_count_sorensen    gdum_uniqueness
@@ -52,17 +52,17 @@ TABLAS = RAIZ / "results" / "tables"
 FIGS = RAIZ / "results" / "figures"
 
 NUCLEO = {
-    "Richness":                   ("hill_q0_unified", "hill_q0"),
-    "Diversity, $q=1$":           ("td_inext_q1", "hill_q1"),
+    "Species richness":           ("hill_q0_unified", "hill_q0"),
+    "Shannon diversity":          ("td_inext_q1", "hill_q1"),
     "Mean phylogenetic distance": ("mpd_unified", "mpd_abund"),
     "Nearest-taxon distance":     ("mntd_unified", "mntd_abund"),
     "Compositional uniqueness":   ("lcbd_count_sorensen", "gdum_uniqueness"),
 }
 #: rotulo del panel: (escala en la tabla chilena, escala en la global)
 ESCALAS = {"Full extent": ("global", "extension"),
-           "Within 10 km neighborhoods": ("10 km", "10km"),
-           "Within 5 km neighborhoods": ("5 km", "5km")}
-SERIES = {"chile": ("national", "Chile, two inventories"), "global": ("global", "Global, sPlotOpen")}
+           "Within 10 km cells": ("10 km", "10km"),
+           "Within 5 km cells": ("5 km", "5km")}
+SERIES = {"chile": ("national", "Chile"), "global": ("global", "sPlotOpen")}
 
 
 def tabla() -> pd.DataFrame:
@@ -112,7 +112,7 @@ def figura(t: pd.DataFrame) -> Path:
     ejes[0].set_yticks(y0, resp)
     ejes[0].set_ylim(-0.6, len(resp) - 0.4)
     ejes[0].set_xlim(-0.05, 0.185)
-    ejes[1].set_xlabel(r"Increment in $R^2$ from reflectance, over location + climate")
+    ejes[1].set_xlabel(r"Gain in $R^2$ from reflectance, over position + climate")
     h, l = ejes[0].get_legend_handles_labels()
     ejes[0].legend(h, l, loc="upper right", handletextpad=0.3, borderaxespad=0.2,
                    fontsize=6.5)

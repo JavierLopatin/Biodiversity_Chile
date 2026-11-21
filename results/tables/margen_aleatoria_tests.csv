@@ -1,0 +1,3 @@
+dataset,protocolo,denso,disperso,denso_mayor,n,wilcoxon_p,procedencia
+Chile,bloques,0.0328,0.0145,7,15,0.5614,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv; Wilcoxon pareado por respuesta entre la clase mas densa y la mas dispersa
+Chile,aleatorio,0.0063,0.0144,3,15,0.0181,scripts/160_figuras_v4.py desde optimismo_conjuntos.csv; Wilcoxon pareado por respuesta entre la clase mas densa y la mas dispersa

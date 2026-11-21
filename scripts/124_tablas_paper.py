@@ -58,7 +58,7 @@ def tabla(sig: pd.DataFrame, cols: list[tuple[str, str]], facetas: list[str],
           por_familia: bool, titulo: str, etiqueta: str, nota: str) -> str:
     idx = sig.set_index(["faceta", "modelo"])
     nulo = sig.drop_duplicates("faceta").set_index("faceta").R2_nulo
-    enc = " & ".join(["Facet", "Null $R^2$"] + [c[1] for c in cols])
+    enc = " & ".join(["Facet", "Baseline $R^2$"] + [c[1] for c in cols])
     out = [r"\begin{table}[t]", r"\centering", r"\footnotesize",
            f"\\caption{{{titulo}}}", f"\\label{{{etiqueta}}}",
            r"\begin{tabular}{l" + "r" * (len(cols) + 1) + "}", r"\toprule",
@@ -89,7 +89,7 @@ def main() -> None:
     sig = pd.read_csv(TAB / "significancia_margen.csv")
     orden = [f for _, fs in FAMILIAS for f in fs]
 
-    nota = (r"Margin in out-of-fold $R^2$ over the geographic null model (longitude, latitude, "
+    nota = (r"Margin in out-of-fold $R^2$ over the location baseline (longitude, latitude, "
             r"elevation), with observed and predicted values centred within 2\textdegree{} "
             r"latitude bins. Positive values mean the block adds over knowing where the plot "
             r"is. Significance from a one-sided block bootstrap over the same 20\,km blocks "
@@ -106,7 +106,7 @@ def main() -> None:
                      key=lambda f: orden.index(f) if f in orden else 99)
     t3 = tabla(sig, COLS_T3, con_cnn, False,
                "Architecture: the Random Forest against three convolutional networks, all "
-               "against the same geographic null model.",
+               "against the same location baseline.",
                "tab:architecture", nota)
     (TAB / "T3_arquitectura.tex").write_text(t3 + "\n")
 

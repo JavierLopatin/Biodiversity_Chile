@@ -1,0 +1,4 @@
+eje,rho_especie_genero,rho_control_vegan,n_parcelas,n_especies,n_generos,procedencia
+1,0.902,0.838,3094,307,154,"scripts/164_rango_taxonomico.py, Jaccard p/a, Isomap k=30, 3 ejes; control contra los ejes de vegan del paper"
+2,0.673,0.84,3094,307,154,"scripts/164_rango_taxonomico.py, Jaccard p/a, Isomap k=30, 3 ejes; control contra los ejes de vegan del paper"
+3,0.68,0.747,3094,307,154,"scripts/164_rango_taxonomico.py, Jaccard p/a, Isomap k=30, 3 ejes; control contra los ejes de vegan del paper"

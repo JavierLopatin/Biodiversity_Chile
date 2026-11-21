@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{\textbf{Where each block of predictors places the plot it describes.} Median great-circle error of a random forest trained to predict a plot's own position, under the same spatial block cross-validation used throughout. The floor is the distance to the nearest training plot, which no model can beat; the centroid is the error with no information. Normalising by the floor makes the two extents comparable although their domains differ by an order of magnitude: climate sits at 2--3 floors in both, reflectance at 15--17.}
+\label{tab:geoloc}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Chile (20\,km blocks)} & \multicolumn{2}{c}{Global (100\,km blocks)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Predictors & Median (km) & vs floor & Median (km) & vs floor \\
+\midrule
+Nearest training plot \textit{(floor)} & 9 & 1.0$\times$ & 36 & 1.0$\times$ \\
+Climate and topography & 20 & 2.3$\times$ & 105 & 2.9$\times$ \\
+Reflectance, climate and topography & 21 & 2.3$\times$ & 123 & 3.4$\times$ \\
+Reflectance alone & 138 & 15.3$\times$ & 620 & 17.2$\times$ \\
+Training centroid \textit{(no information)} & 487 & 54.1$\times$ & 9,829 & 273.0$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}

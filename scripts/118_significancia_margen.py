@@ -98,6 +98,12 @@ BLOQUE_KM = 20.0
 
 GATE_CNN = ROOT / "results" / "models_unified_woody"
 NULO = "B03c_coords_raw100"
+#: Contra que referencia se mide. `coords` es el nulo geografico del paper; `clima` responde
+#: la otra pregunta --que agrega la teledeteccion SOBRE el clima-- que es la cantidad que el
+#: estudio global testea con su nulo `ambiental`, y sin la cual los dos no son comparables.
+REFERENCIAS = {"coords": ("B03c_coords_raw100", "significancia_margen.csv"),
+               "clima": ("RFG1c_clim-topo_ctr-area_raw100",
+                         "significancia_incremento_clima.csv")}
 #: Los bloques de predictores del Random Forest, todos contra el mismo nulo geografico. El
 #: orden es el de la tabla del paper: lo que no es teledeteccion primero.
 MODELOS = {"clima": "RFG1c_clim-topo_ctr-area_raw100",
@@ -158,6 +164,25 @@ def por_bloque(d: pd.DataFrame, t: str, ctx: pd.DataFrame) -> pd.DataFrame:
     return por_parcela.groupby("bloque", as_index=False)[["e2", "oc2"]].sum()
 
 
+def semilla_prueba(fam: str, modelo: str, faceta: str) -> np.random.Generator:
+    """Un generador por PRUEBA, derivado de su identidad y no del orden de la corrida.
+
+    Antes habia UN `default_rng(0)` hilado por todas las pruebas, asi que el sorteo de cada
+    una dependia de cuantas corrieron antes: cambiar la lista de facetas movia los $p$ de
+    todas las siguientes sin tocar un solo estimador. Se vio al pasar de 20 facetas a 16 ---
+    los margenes quedaron identicos al ultimo decimal y aun asi se movieron asteriscos.
+
+    Con la semilla derivada de (familia, modelo, faceta) cada prueba sortea siempre igual, y
+    agregar o sacar una faceta no toca a las demas. Medido sobre las 186 pruebas de las dos
+    corridas: los margenes no cambian, y una sola celda cruza $q=0{,}05$ ---
+    `representacion/curva/lcbd_freq`, de $0{,}0562$ a $0{,}0425$ ---, que no es de las
+    familias que el texto principal reporta.
+    """
+    import hashlib
+    h = hashlib.blake2b(f"{fam}|{modelo}|{faceta}".encode(), digest_size=8).digest()
+    return np.random.default_rng(int.from_bytes(h, "big"))
+
+
 def test(nulo: pd.DataFrame, mod: pd.DataFrame, n_boot: int, rng) -> dict:
     j = nulo.merge(mod, on="bloque", suffixes=("_n", "_m"))
     en, em, o2 = j.e2_n.to_numpy(), j.e2_m.to_numpy(), j.oc2_n.to_numpy()
@@ -188,23 +213,31 @@ def bh(p: np.ndarray) -> np.ndarray:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-boot", type=int, default=5000)
+    ap.add_argument("--nulo", choices=sorted(REFERENCIAS), default="coords")
     a = ap.parse_args()
 
+    nulo_run, nombre_salida = REFERENCIAS[a.nulo]
+    salida = OUT.parent / nombre_salida
     ctx = contexto()
-    rng = np.random.default_rng(0)
     filas = []
     for fam in FAMILIAS:
-        dn = oof(NULO, fam)
+        dn = oof(nulo_run, fam)
         if dn is None:
             print(f"[salto] sin corrida nula para {fam}")
             continue
         # Las facetas que el paper NO reporta no entran: inflarian la familia de
         # Benjamini-Hochberg sin que ninguna afirmacion dependa de ellas.
-        targets = sorted(c[:-4] for c in dn.columns if c.endswith("_obs")
-                         and c[:-4] not in FP.EXCLUIDAS)
+        # Solo lo que el texto principal reporta. Antes se tomaba todo lo que tuviera OOF
+        # menos `EXCLUIDAS`, y asi se colaban los ejes de PCoA y la forma de frecuencia de
+        # Isomap, que viven en el suplemento: inflaban la familia de Benjamini-Hochberg y
+        # reaparecian en las tablas.
+        disponibles = {c[:-4] for c in dn.columns if c.endswith("_obs")}
+        targets = [f for f in FP.ORDEN if f in disponibles]
         todos = [(k, v, None) for k, v in MODELOS.items()] + \
                 [(k, v, k) for k, v in CNN.items()]
         for nombre, run, cnn in todos:
+            if run == nulo_run:          # la referencia no se compara consigo misma
+                continue
             dm = oof(run, fam, cnn)
             if dm is None:
                 continue
@@ -213,19 +246,22 @@ def main() -> None:
                 if bn is None or bm is None:
                     continue
                 filas.append(dict(familia=fam, faceta=t, modelo=nombre,
-                                  **test(bn, bm, a.n_boot, rng)))
+                                  **test(bn, bm, a.n_boot, semilla_prueba(fam, nombre, t))))
 
     f = pd.DataFrame(filas)
     # BH sobre el conjunto de pruebas que la figura muestra: las dos columnas por separado
     # serian dos familias distintas, y la figura las presenta juntas
-    f["familia_prueba"] = f.modelo.map(FAMILIA_PRUEBA)
+    # Contra clima la pregunta es UNA sola --que agrega cada representacion sobre el clima--
+    # asi que Benjamini-Hochberg corrige sobre el conjunto completo y no por subfamilia.
+    f["familia_prueba"] = (f.modelo.map(FAMILIA_PRUEBA) if a.nulo == "coords"
+                           else "incremento_sobre_clima")
     f["q_margen"] = f.groupby("familia_prueba").p_margen.transform(lambda v: bh(v.to_numpy()))
     f["q_r2"] = f.groupby("familia_prueba").p_r2.transform(lambda v: bh(v.to_numpy()))
     f["sig"] = pd.cut(f.q_margen, [-0.01, 0.001, 0.01, 0.05, 1.0],
                       labels=["***", "**", "*", ""]).astype(str).replace("nan", "")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    f.to_csv(OUT, index=False)
-    print(f"-> {OUT}   ({a.n_boot} replicas de bootstrap por bloques de "
+    f.to_csv(salida, index=False)
+    print(f"-> {salida}   ({a.n_boot} replicas de bootstrap por bloques de "
           f"{int(BLOQUE_KM)} km)\n")
     for m in f.modelo.unique():
         s = f[f.modelo == m].sort_values("margen", ascending=False)

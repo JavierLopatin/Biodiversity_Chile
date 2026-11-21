@@ -108,12 +108,28 @@ def hacer_oof(max_features):
     return oof
 
 
+def _sin(M, fuera: list[str]) -> None:
+    """Saca predictores de `M.datos()`, y con eso de todos los conjuntos de la escalera."""
+    if not fuera:
+        return
+    datos = M.datos
+
+    def sin():
+        d, pred = datos()
+        falta = sorted(set(fuera) - set(pred))
+        assert not falta, f"no estan entre los predictores: {falta}"
+        return d, [c for c in pred if c not in fuera]
+    M.datos = sin
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-features", default="tune")
     ap.add_argument("--draws", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=0)
     ap.add_argument("--sufijo", default=None)
+    ap.add_argument("--sin", nargs="+", default=[],
+                    help="predictores que se sacan de todos los conjuntos, p. ej. gm_count")
     ap.add_argument("--por-red", action="store_true",
                     help="corre scripts/172 (un p por faceta, por red) en vez de 170 y 171")
     ap.add_argument("--figuras", action="store_true",
@@ -122,7 +138,8 @@ def main() -> None:
                     help="corre scripts/176 sobre el umbral y la escalera de este sufijo")
     ap.add_argument("--calibracion", action="store_true",
                     help="corre scripts/173 (inyeccion de senal) con el mismo ajuste")
-    a = ap.parse_args()
+    a, resto = ap.parse_known_args()
+    assert a.calibracion or not resto, f"argumentos sin uso: {resto}"
     suf = a.sufijo or ("tuned" if a.max_features == "tune" else f"mtry{a.max_features}")
     if a.figuras:
         # scripts/174 lee y escribe con nombres fijos. Se le presta una carpeta con las tablas
@@ -170,12 +187,14 @@ def main() -> None:
         m173.M.oof = m173.M172.M.oof = hacer_oof(a.max_features)
         sys.argv = [sys.argv[0], "--jobs", str(a.jobs),
                     "--salida", str(TABLAS / f"calibracion_inyeccion_{suf}.csv"),
-                    "--salida-umbral", str(TABLAS / f"calibracion_umbral_{suf}.csv")]
+                    "--salida-umbral", str(TABLAS / f"calibracion_umbral_{suf}.csv"),
+                    *resto]      # p. ej. --rhos 0 0.10 0.15 --draws-alt 60
         m173.main()
         return
     if a.por_red:
         m172 = _importar("172_escalera_por_red")
         m172.M.oof = hacer_oof(a.max_features)
+        _sin(m172.M, a.sin)
         sys.argv = [sys.argv[0], "--draws", str(a.draws), "--jobs", str(a.jobs),
                     "--salida", str(TABLAS / f"escala_por_red_{suf}.csv")]
         m172.main()
@@ -184,6 +203,7 @@ def main() -> None:
 
     m170 = _importar("170_escala_local")
     m170.M.oof = hacer_oof(a.max_features)
+    _sin(m170.M, a.sin)
     sys.argv = [sys.argv[0], "--draws", str(a.draws), "--jobs", str(a.jobs),
                 "--conjuntos", *ESCALERA, "--salida", str(local)]
     m170.main()

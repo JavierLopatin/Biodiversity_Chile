@@ -1,0 +1,25 @@
+{
+  "n": 3102,
+  "area_km2": 959373.0,
+  "clark_evans_R": 0.345,
+  "Gj_p5_km": 0.057,
+  "Gj_p50_km": 1.903,
+  "Gj_p95_km": 9.839,
+  "clark_evans_R_por_area": {
+    "envolvente_convexa": 0.345,
+    "chile_continental": 0.389
+  },
+  "areas_km2": {
+    "envolvente_convexa": 959373.0,
+    "chile_continental": 756102.0
+  },
+  "nota": "Clark-Evans depende del area supuesta; se reportan las dos areas computables. Restringir a la cobertura nativa subiria R y seguiria por debajo de 1. Gij y su razon contra la distancia de CV estan en extension_comun.",
+  "extension_comun": {
+    "descripcion": "el pool no etiquetado cubre la mitad norte del pool unificado; la razon solo es justa dentro de esa extension",
+    "parcelas_dentro": 1573,
+    "de": 3102,
+    "Gij_p50_km": 8.58,
+    "CV_p50_km": 8.84,
+    "razon_CV_Gij": 1.03
+  }
+}

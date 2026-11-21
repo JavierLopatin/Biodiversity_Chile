@@ -1,0 +1,45 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{How much of each predictor is already held by plot position. $R^2$ of a random forest of longitude, latitude and elevation predicting the variable under 20\,km spatial blocks, and the fraction of its variance that remains among plots sharing a 5\,km or a 10\,km cell (cells with at least 3 plots).}
+\label{tab:s-clima}
+\begin{tabular}{lrrr}
+\toprule
+Predictor & $R^2$ from position & Within 5\,km cells & Within 10\,km cells \\
+\midrule
+\multicolumn{4}{l}{\textit{Climate}} \\
+Annual precipitation & $0.929$ & $0.003$ & $0.007$ \\
+Mean annual temperature & $0.929$ & $0.039$ & $0.043$ \\
+Maximum temperature, warmest month & $0.895$ & $0.069$ & $0.072$ \\
+Minimum temperature, coldest month & $0.897$ & $0.020$ & $0.040$ \\
+Diurnal temperature range & $0.804$ & $0.102$ & $0.118$ \\
+Precipitation seasonality & $0.985$ & $0.001$ & $0.002$ \\
+Temperature seasonality & $0.873$ & $0.011$ & $0.029$ \\
+Precipitation, driest quarter & $0.933$ & $0.002$ & $0.005$ \\
+Precipitation, wettest quarter & $0.934$ & $0.004$ & $0.010$ \\
+Temperature, warmest quarter & $0.933$ & $0.038$ & $0.037$ \\
+Temperature, coldest quarter & $0.915$ & $0.038$ & $0.046$ \\
+Summer fraction of precipitation & $0.982$ & $0.001$ & $0.002$ \\
+De Martonne aridity index & $0.913$ & $0.006$ & $0.013$ \\
+Interannual variability of precipitation & $0.982$ & $0.001$ & $0.001$ \\
+\quad Median & $0.929$ & $0.009$ & $0.021$ \\
+\multicolumn{4}{l}{\textit{Landsat geomedian}} \\
+Number of valid observations & $0.520$ & $0.086$ & $0.120$ \\
+Blue & $0.681$ & $0.145$ & $0.153$ \\
+Green & $0.638$ & $0.169$ & $0.179$ \\
+Red & $0.600$ & $0.160$ & $0.164$ \\
+Near infrared & $0.188$ & $0.417$ & $0.483$ \\
+Shortwave infrared 1 & $0.472$ & $0.255$ & $0.289$ \\
+Shortwave infrared 2 & $0.596$ & $0.186$ & $0.197$ \\
+NDVI & $0.787$ & $0.089$ & $0.094$ \\
+EVI & $0.603$ & $0.156$ & $0.198$ \\
+kNDVI & $0.796$ & $0.091$ & $0.097$ \\
+NBR & $0.765$ & $0.112$ & $0.117$ \\
+SAVI & $0.626$ & $0.142$ & $0.179$ \\
+Euclidean median absolute deviation & $0.153$ & $0.494$ & $0.546$ \\
+Spectral median absolute deviation & $0.092$ & $0.498$ & $0.547$ \\
+Bray--Curtis median absolute deviation & ${-}0.038$ & $0.567$ & $0.645$ \\
+\quad Median & $0.600$ & $0.160$ & $0.179$ \\
+\bottomrule
+\end{tabular}
+\end{table}

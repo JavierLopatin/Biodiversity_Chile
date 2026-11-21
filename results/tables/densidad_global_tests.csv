@@ -1,0 +1,11 @@
+cantidad,conjunto,km,n_denso_mayor,p_wilcoxon,p_bonferroni6,rho_mediana,rho_curva,p_rho_curva,lectura,procedencia
+optimismo,amb+lsat,20,9,0.0039,,-1.0,-1.0,0.001,"monotono, 9/9, el piso con 9 pares","pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+optimismo,amb+lsat,100,9,0.0039,,-1.0,-1.0,0.001,igual contra bloques de 100 km,"pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,20,1,0.039,0.23,0.3,0.6,0.29,"disperso > denso en 8/9, no sobrevive correccion","pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,50,2,0.13,0.78,0.3,0.7,0.19,sin efecto,"pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,100,4,0.2,1.0,0.2,0.7,0.19,sin efecto,"pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,200,3,0.3,1.0,0.3,0.1,0.87,sin efecto,"pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,500,5,0.43,1.0,-0.2,-0.3,0.62,"sin efecto, signo invertido","pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,1000,2,0.16,0.96,0.2,0.9,0.037,rho de la curva alto con solo 5 puntos,"pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+margen_ambiental,amb+lsat,random,1,0.0078,,0.8,0.9,0.037,bajo folds aleatorios el margen SI depende de densidad,"pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"
+cambio_margen_random_menos_20km,amb+lsat,random-20,9,0.0078,,,0.9,,"-0.034/-0.059/-0.022/-0.005/-0.002, el margen se borra en denso","pop-os scripts/15_densidad_muestreo.py, results/densidad_muestreo/, mensaje entre sesiones 2026-10-16"

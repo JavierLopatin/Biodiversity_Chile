@@ -1,0 +1,7 @@
+bloque_km,piso_km,clima_km,clima_lsat_km,landsat_km,procedencia
+20,12,49,64,513,pop-os 2026-10-13 results/geoloc_inversa_sweep.csv
+50,21,71,83,591,pop-os 2026-10-13 results/geoloc_inversa_sweep.csv
+100,36,105,123,620,pop-os 2026-10-13 results/geoloc_inversa_sweep.csv
+200,64,191,196,796,pop-os 2026-10-13 results/geoloc_inversa_sweep.csv
+500,131,372,389,979,pop-os 2026-10-13 results/geoloc_inversa_sweep.csv
+1000,295,1162,1146,2447,pop-os 2026-10-13 results/geoloc_inversa_sweep.csv

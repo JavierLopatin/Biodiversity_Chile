@@ -1,0 +1,7 @@
+comparacion,dataset,margen,apoyo,procedencia
+reflectancia sola sobre ubicacion,Chile,0.0032,5/16,"scripts/160_figuras_v4.py desde significancia_margen.csv, significancia_incremento_clima.csv, global_rf_sweep.csv y global_coords_elev.csv; nulo pareado lon/lat/elevacion"
+reflectancia sobre clima,Chile,0.0332,7/16,"scripts/160_figuras_v4.py desde significancia_margen.csv, significancia_incremento_clima.csv, global_rf_sweep.csv y global_coords_elev.csv; nulo pareado lon/lat/elevacion"
+reflectancia+clima sobre ubicacion,Chile,0.0628,10/16,"scripts/160_figuras_v4.py desde significancia_margen.csv, significancia_incremento_clima.csv, global_rf_sweep.csv y global_coords_elev.csv; nulo pareado lon/lat/elevacion"
+reflectancia sola sobre ubicacion,sPlotOpen,-0.044,mean of 9,"scripts/160_figuras_v4.py desde significancia_margen.csv, significancia_incremento_clima.csv, global_rf_sweep.csv y global_coords_elev.csv; nulo pareado lon/lat/elevacion"
+reflectancia sobre clima,sPlotOpen,0.0253,5/9,"scripts/160_figuras_v4.py desde significancia_margen.csv, significancia_incremento_clima.csv, global_rf_sweep.csv y global_coords_elev.csv; nulo pareado lon/lat/elevacion"
+reflectancia+clima sobre ubicacion,sPlotOpen,0.072,9/9 pos.,"scripts/160_figuras_v4.py desde significancia_margen.csv, significancia_incremento_clima.csv, global_rf_sweep.csv y global_coords_elev.csv; nulo pareado lon/lat/elevacion"

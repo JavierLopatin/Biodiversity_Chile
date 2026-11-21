@@ -82,6 +82,58 @@ def main() -> None:
     print(t.groupby("bloque")[["R2_posicion", "frac_dentro_5km", "frac_dentro_10km"]]
           .agg(["median", "min", "max"]).round(3).to_string())
     print("->", SALIDA)
+    tabla_tex(t)
+
+
+ROTULO = {
+    "clim_map": "Annual precipitation", "clim_mat": "Mean annual temperature",
+    "clim_tmax_warmest": "Maximum temperature, warmest month",
+    "clim_tmin_coldest": "Minimum temperature, coldest month",
+    "clim_dtr": "Diurnal temperature range",
+    "clim_p_seasonality_cv": "Precipitation seasonality",
+    "clim_t_seasonality_sd": "Temperature seasonality",
+    "clim_p_driest_quarter": "Precipitation, driest quarter",
+    "clim_p_wettest_quarter": "Precipitation, wettest quarter",
+    "clim_t_warmest_quarter": "Temperature, warmest quarter",
+    "clim_t_coldest_quarter": "Temperature, coldest quarter",
+    "clim_p_summer_frac": "Summer fraction of precipitation",
+    "clim_demartonne": "De Martonne aridity index",
+    "clim_p_interannual_cv": "Interannual variability of precipitation",
+    "gm_count": "Number of valid observations",
+    "gm_band_blue": "Blue", "gm_band_green": "Green", "gm_band_red": "Red",
+    "gm_band_nir": "Near infrared", "gm_band_swir1": "Shortwave infrared 1",
+    "gm_band_swir2": "Shortwave infrared 2", "gm_ndvi": "NDVI", "gm_evi": "EVI",
+    "gm_kndvi": "kNDVI", "gm_nbr": "NBR", "gm_savi": "SAVI",
+    "gm_emad": "Euclidean median absolute deviation",
+    "gm_smad": "Spectral median absolute deviation",
+    "gm_bcmad": "Bray--Curtis median absolute deviation",
+}
+TITULO = {"clima": "Climate", "reflectancia": "Landsat geomedian"}
+
+
+def tabla_tex(t: pd.DataFrame) -> None:
+    """La tabla suplementaria, desde el mismo CSV: una fila por predictor y la mediana."""
+    falta = sorted(set(t.variable) - set(ROTULO))
+    assert not falta, f"predictores sin rotulo: {falta}"
+    f = lambda v: f"${v:.3f}$".replace("-", "{-}")                          # noqa: E731
+    cols = ["R2_posicion", "frac_dentro_5km", "frac_dentro_10km"]
+    L = [r"\begin{table}[t]", r"\centering", r"\footnotesize",
+         r"\caption{How much of each predictor is already held by plot position. $R^2$ of a "
+         r"random forest of longitude, latitude and elevation predicting the variable under "
+         r"20\,km spatial blocks, and the fraction of its variance that remains among plots "
+         r"sharing a 5\,km or a 10\,km cell (cells with at least " + str(MIN_CELDA)
+         + r" plots).}", r"\label{tab:s-clima}", r"\begin{tabular}{lrrr}", r"\toprule",
+         r"Predictor & $R^2$ from position & Within 5\,km cells & Within 10\,km cells \\\\",
+         r"\midrule"]
+    for b, g in t.groupby("bloque", sort=False):
+        L.append(rf"\multicolumn{{4}}{{l}}{{\textit{{{TITULO[b]}}}}} \\\\")
+        L += [" & ".join([ROTULO[r.variable]] + [f(r[c]) for c in cols]) + r" \\\\"
+              for _, r in g.iterrows()]
+        L.append(" & ".join([r"\quad Median"] + [f(g[c].median()) for c in cols]) + r" \\\\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    salida = SALIDA.with_name("S_clima_desde_posicion.tex")
+    salida.write_text("\n".join(L).replace("\\\\", "\\").replace("\\", "\\"))
+    print("->", salida)
 
 
 if __name__ == "__main__":

@@ -66,18 +66,36 @@ def main() -> None:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--derived", default="data/derived")
     p.add_argument("--schemes", nargs="+", default=DEFAULT_SCHEMES)
+    p.add_argument("--plots", default="plots_subset.parquet",
+                   help="tabla de parcelas bajo --derived; el pool del paper es "
+                        "plots_unified.parquet")
+    p.add_argument("--folds", default="cv_folds_modelling.parquet",
+                   help="tabla de folds bajo --derived")
     p.add_argument("--out", default="results/tables/sampling_pattern.json")
     p.add_argument("--fig-dir", default="results/figures", dest="fig_dir")
+    p.add_argument("--tag", default="sampling_pattern", help="nombre de la figura")
     args = p.parse_args()
 
     d = Path(args.derived)
-    plots = pd.read_parquet(d / "plots_subset.parquet")
+    plots = pd.read_parquet(d / args.plots)
     pool = d / "unlabelled" / "manifest.csv"
     if not pool.exists():
         raise SystemExit(f"{pool} no existe -- ver docs/15, la extraccion corre en la "
                          "maquina con datacube")
     dom = pd.read_csv(pool)
     dom = dom[dom["X"].notna() & dom["Y"].notna()]
+
+    # El pool no etiquetado se extrajo para `plots_subset` y cubre su extension, no la del
+    # pool unificado, que baja 1.900 km mas al sur. Con parcelas fuera del rango del dominio,
+    # `Gij` mide la distancia al dominio EQUIVOCADO -- se reporta la fraccion de parcelas
+    # dentro para que el numero no se lea como nacional cuando no lo es.
+    y0, y1 = dom["Y"].min(), dom["Y"].max()
+    dentro = float(plots["Y"].between(y0, y1).mean())
+    if dentro < 0.99:
+        print(f"  [AVISO] el dominio no etiquetado cubre Y [{y0/1000:.0f}, {y1/1000:.0f}] km "
+              f"y solo {dentro:.1%} de las parcelas caen dentro.\n"
+              f"          Gj, Clark-Evans y las distancias de CV son validas; Gij NO es "
+              f"nacional.\n")
 
     pat = sd.sampling_pattern(plots[["X", "Y"]].to_numpy(), dom[["X", "Y"]].to_numpy())
     s = pat.summary()
@@ -91,7 +109,7 @@ def main() -> None:
     print(f"  el mapa predice {s['median_ratio_Gij_Gj']}x mas lejos que la distancia "
           f"entre parcelas\n")
 
-    folds = cvmod.load_schemes(d / "cv_folds_modelling.parquet")
+    folds = cvmod.load_schemes(d / args.folds)
     have = set(folds["scheme"])
     rows, curves = [], {"Gj (parcela->parcela)": pat.gj, "Gij (dominio->parcela)": pat.gij}
     for sc in args.schemes:
@@ -113,7 +131,9 @@ def main() -> None:
 
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"pattern": s, "schemes": rows}, indent=2))
+    out.write_text(json.dumps({"plots": args.plots, "folds": args.folds,
+                               "domain_covers_plots": dentro,
+                               "pattern": s, "schemes": rows}, indent=2))
 
     # --- figura: ECDF de todas las distancias, que es como STeMP la presenta
     import matplotlib.pyplot as plt
@@ -128,8 +148,8 @@ def main() -> None:
     ax.set_ylabel("cumulative proportion")
     ax.legend(fontsize=6.5, loc="lower right")
     ax.set_title("What the validation tests, against what the map will do", fontsize=8)
-    fg.save_figure(fig, "sampling_pattern", args.fig_dir)
-    print(f"\n  -> {args.out}\n  -> {args.fig_dir}/sampling_pattern.pdf")
+    fg.save_figure(fig, args.tag, args.fig_dir)
+    print(f"\n  -> {args.out}\n  -> {args.fig_dir}/{args.tag}.pdf")
 
 
 if __name__ == "__main__":
