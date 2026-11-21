@@ -21,6 +21,7 @@
 # | descarga (computePixels) | `scripts/gee_landtrendr_download.py` |
 # | datos | `data/landtrendr_chile/chunks/*.tif` (256 x 256 px, 30 m, EPSG:32719) |
 # | regiones | `data/landtrendr_chile/regiones_gaul2025.gpkg` (FAO GAUL 2025, simplificadas a 100 m) |
+# | cobertura | `data/mapbiomas_chile/chunks/*.tif` (MapBiomas Chile Col. 1, 2000-2022, misma grilla; `scripts/gee_mapbiomas_download.py`) |
 #
 # ## Bandas de cada trozo (Int16, sin datos = -32768)
 #
@@ -36,6 +37,20 @@
 #
 # La mayor perturbación ya viene filtrada en GEE: `mag >= 100` (0.10 de NBR) y una mancha
 # mínima de 11 píxeles conectados (~1 ha).
+#
+# ## Dominio del análisis: bosque y vegetación nativa
+#
+# LandTrendr corrió sobre todo el territorio, incluidos cultivos, praderas y ciudades,
+# donde una caída de NBR es cosecha, barbecho o construcción y no pérdida de vegetación.
+# El análisis se limita a los píxeles que MapBiomas clasifica en **2000** (inicio de la
+# serie) como bosque nativo, plantación forestal, matorral, pastizal/estepa o humedal.
+# Fija el dominio al año base para que el denominador no cambie con el tiempo: una
+# conversión de bosque a cultivo en 2010 sigue contando como perturbación. Los píxeles
+# agrícolas, urbanos, sin vegetación, agua o hielo en 2000 quedan fuera.
+#
+# Para cada perturbación se registra además la cobertura del año anterior (qué se
+# perturbó) y la de dos años después (en qué terminó). MapBiomas llega a 2022: los años
+# posteriores usan la clasificación 2022.
 #
 # ## Dos cosas a tener en cuenta al leer los resultados
 #
@@ -66,6 +81,7 @@ DATA = ROOT / "data" / "landtrendr_chile"
 CHUNKS = DATA / "chunks"
 OUT = DATA / "analisis"
 FIGS = OUT / "figs"
+MB_CHUNKS = ROOT / "data" / "mapbiomas_chile" / "chunks"
 FIGS.mkdir(parents=True, exist_ok=True)
 
 NODATA = -32768
@@ -87,6 +103,19 @@ MAG_BINS = np.arange(100, 2050, 50)      # histograma de magnitud (NBR x 1000)
 PRE_BINS = np.arange(-1000, 1050, 50)    # histograma de NBR previo
 COARSE = 32                              # bloque para mapas gruesos: 32 px = 960 m
 FORCE = False                            # True recalcula las estadísticas aunque existan
+
+# MapBiomas Chile Col. 1 (2000-2022) agrupado; VEG = dominio del análisis
+MB_YEARS = np.arange(2000, 2023)
+COVER = ["sin dato", "bosque nativo", "plantación", "matorral", "pastizal/estepa", "humedal",
+         "agrícola/pradera", "urbano", "sin vegetación/agua/hielo"]
+COVER_CODES = {1: [1, 3, 4, 5, 6, 59, 60, 67], 2: [9], 3: [66], 4: [10, 12, 13, 63], 5: [11],
+               6: [14, 15, 18, 19, 20, 21, 35, 36, 39, 40, 41], 7: [24],
+               8: [22, 23, 25, 26, 27, 29, 30, 31, 32, 33, 34, 61]}
+COVER_LUT = np.zeros(256, np.uint8)
+for g, codes in COVER_CODES.items():
+    COVER_LUT[codes] = g
+VEG = [1, 2, 3, 4, 5]
+NG = len(COVER)
 
 plt.rcParams.update({"figure.dpi": 110, "axes.spines.top": False, "axes.spines.right": False})
 
@@ -171,16 +200,22 @@ with rasterio.open(VRT) as src:
 # ### 2b. Una pasada por todos los trozos
 #
 # Todo lo que sigue sale de una sola lectura de cada trozo, en paralelo. Por trozo se
-# rasteriza la región de cada píxel y se acumulan:
+# rasteriza la región de cada píxel, se lee el trozo MapBiomas homólogo y se acumulan:
+#
+# * píxeles válidos de todo el territorio por región y cobertura 2000, y la mayor
+#   perturbación sin máscara, para comparar con la versión anterior;
+#
+# y, solo dentro del dominio (vegetación en 2000):
 #
 # * píxeles válidos por región (el denominador de los porcentajes);
+# * la cobertura del año previo a cada perturbación, y la transición a la de dos años después;
 # * mayor perturbación por región y año: píxeles, histograma de magnitud, de duración y de NBR previo;
 # * cuántas perturbaciones abruptas tuvo cada píxel en toda la serie (segmentos con
 #   `mag >= 100` y `dur <= 4`), y en qué años, para no quedarse solo con la mayor;
 # * si al segmento de la mayor perturbación le sigue uno de recuperación;
 # * mapas gruesos de 960 m: fracción perturbada, año mediano y magnitud media.
 #
-# El resultado se guarda en `analisis/stats.npz`; volver a correr el notebook lo reutiliza
+# El resultado se guarda en `analisis/stats_veg.npz`; volver a correr el notebook lo reutiliza
 # salvo que `FORCE = True`.
 
 # %%
@@ -196,6 +231,10 @@ def chunk_stats(paths_ij, geoms):
         dur_hist=np.zeros((NR + 1, MAX_DUR + 1), np.int64),
         pre_hist=np.zeros((NR + 1, NPRE), np.int64),
         recov=np.zeros((NR + 1, NY), np.int64),
+        valid_cov=np.zeros((NR + 1, NG), np.int64),       # todo el territorio, por cobertura 2000
+        dist_all=np.zeros((NR + 1, NY), np.int64),        # mayor perturbación sin máscara
+        dist_cov=np.zeros((NR + 1, NY, NG), np.int64),    # cobertura del año previo
+        trans=np.zeros((NG, NG), np.int64),               # año previo -> 2 años después
         n_events=np.zeros((NR + 1, N_SEG + 1), np.int64),
         seg_events=np.zeros((NR + 1, NY), np.int64),
     )
@@ -211,12 +250,28 @@ def chunk_stats(paths_ij, geoms):
 
         valid = a[B["yod_s1"]] != NODATA
         rid = np.where(valid, rid, 0)
+        yod, mag, dur, pre = (a[B[k]] for k in ("yod", "mag", "dur", "preval"))
+
+        # cobertura MapBiomas; el dominio es vegetación (VEG) en 2000
+        mbp = MB_CHUNKS / path.name.replace("LT_", "MB_")
+        with rasterio.open(mbp) as src:
+            mb = COVER_LUT[src.read()]
+        cov0 = mb[0]
+        np.add.at(acc["valid_cov"], (rid.ravel(), cov0.ravel()), 1)
+        da = (yod != NODATA) & (rid > 0)
+        np.add.at(acc["dist_all"], (rid[da], yod[da] - YEARS[0]), 1)
+        rid = np.where(np.isin(cov0, VEG), rid, 0)
         acc["valid"] += np.bincount(rid.ravel(), minlength=NR + 1)
 
-        yod, mag, dur, pre = (a[B[k]] for k in ("yod", "mag", "dur", "preval"))
         d = (yod != NODATA) & (rid > 0)
         if d.any():
             r, y = rid[d], yod[d] - YEARS[0]
+            rr, cc = np.nonzero(d)
+            before = mb[np.clip(yod[d] - 1, MB_YEARS[0], MB_YEARS[-1]) - MB_YEARS[0], rr, cc]
+            np.add.at(acc["dist_cov"], (r, y, before), 1)
+            ok = yod[d] + 2 <= MB_YEARS[-1]
+            after = mb[np.clip(yod[d] + 2, MB_YEARS[0], MB_YEARS[-1]) - MB_YEARS[0], rr, cc]
+            np.add.at(acc["trans"], (before[ok], after[ok]), 1)
             np.add.at(acc["dist"], (r, y), 1)
             mb = np.clip(np.digitize(mag[d], MAG_BINS) - 1, 0, NMAG - 1)
             np.add.at(acc["mag_hist"], (r, y, mb), 1)
@@ -256,7 +311,7 @@ def chunk_stats(paths_ij, geoms):
     return acc, coarse
 
 
-STATS = OUT / "stats.npz"
+STATS = OUT / "stats_veg.npz"   # stats.npz = versión anterior, sin máscara
 if STATS.exists() and not FORCE:
     z = np.load(STATS)
     acc = {k: z[k] for k in z.files if not k.startswith("c_")}
@@ -328,7 +383,9 @@ if WRITE_REGION_TIFS:
 # ## 3. Análisis
 #
 # Toda superficie se calcula como píxeles x 0.09 ha. Los porcentajes son sobre los píxeles
-# válidos de cada región (con serie LandTrendr), no sobre su superficie administrativa.
+# válidos del dominio en cada región (con serie LandTrendr y vegetación en 2000), no sobre
+# su superficie administrativa. La columna "todo el territorio" repite el cálculo sin la
+# máscara MapBiomas, como estaba antes.
 
 # %%
 HA = 0.09
@@ -343,13 +400,43 @@ summary = pd.DataFrame({
     "% perturbado": 100 * dist_ha.sum(1) / valid_ha,
     "% perturbado sin 2001-02": 100 * dist_ha[:, 2:].sum(1) / valid_ha,
     "eventos abruptos totales (kha)": seg_ha.sum(1) / 1e3,
+    "% perturbado, todo el territorio": 100 * acc["dist_all"][1:].sum(1) / acc["valid_cov"][1:].sum(1),
 })
 tot = summary.select_dtypes("number").sum()
 tot["% perturbado"] = 100 * dist_ha.sum() / valid_ha.sum()
 tot["% perturbado sin 2001-02"] = 100 * dist_ha[:, 2:].sum() / valid_ha.sum()
+tot["% perturbado, todo el territorio"] = 100 * acc["dist_all"][1:].sum() / acc["valid_cov"][1:].sum()
 summary.loc[len(summary)] = ["Total", *tot.values]
 summary.to_csv(OUT / "resumen_regiones.csv", index=False)
 summary.round(1)
+
+# %% [markdown]
+# ### 3·0. Qué deja fuera la máscara
+#
+# Composición de la superficie válida de cada región según MapBiomas 2000. Las clases
+# rayadas quedan fuera del análisis.
+
+# %%
+vc = acc["valid_cov"][1:]
+comp = pd.DataFrame(100 * vc / vc.sum(1, keepdims=True), index=NAMES, columns=COVER)
+comp.loc["Total"] = 100 * vc.sum(0) / vc.sum()
+comp["% en el dominio"] = comp[[COVER[g] for g in VEG]].sum(1)
+comp.round(1).to_csv(OUT / "cobertura_2000_pct.csv")
+
+COVER_COLORS = ["#cccccc", "#1f6f3a", "#a0522d", "#9bbf4c", "#e3d18a", "#4fa3c7",
+                "#f2b6c6", "#c0392b", "#888888"]
+fig, ax = plt.subplots(figsize=(10, 4.2))
+left = np.zeros(NR + 1)
+rows = comp.index[::-1]
+for g in [1, 2, 3, 4, 5, 6, 7, 8, 0]:
+    v = comp.loc[rows, COVER[g]].values
+    ax.barh(rows, v, left=left, color=COVER_COLORS[g], label=COVER[g],
+            hatch=None if g in VEG else "///", edgecolor="white", lw=0.3)
+    left += v
+ax.set_xlim(0, 100); ax.set_xlabel("% de la superficie válida (MapBiomas 2000)")
+ax.legend(ncol=5, fontsize=7, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0))
+plt.tight_layout(); plt.savefig(FIGS / "cobertura_2000.png", dpi=200)
+comp.round(1)
 
 # %% [markdown]
 # ### 3a. Superficie perturbada por año
@@ -505,14 +592,74 @@ axs[0].set_ylabel("UTM 19S norte (m)")
 plt.tight_layout(); plt.savefig(FIGS / "mapas_960m.png", dpi=200)
 
 # %% [markdown]
+# ### 3g. Qué se perturbó
+#
+# Cobertura MapBiomas del año anterior a la mayor perturbación. Que un píxel del dominio
+# aparezca como agrícola o urbano significa que ya se había convertido antes de esa
+# perturbación (después de 2000).
+
+# %%
+dc = acc["dist_cov"][1:] * HA                     # región x año x cobertura
+order = [1, 2, 3, 4, 5, 6, 7, 8, 0]
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(14, 4.5), gridspec_kw={"width_ratios": [1.6, 1]})
+bottom = np.zeros(NY)
+for g in order:
+    v = dc[:, :, g].sum(0) / 1e3
+    if v.sum():
+        a1.bar(YEARS, v, bottom=bottom, color=COVER_COLORS[g], label=COVER[g], width=0.85)
+        bottom += v
+a1.axvspan(EDGE_YEARS[0] - 0.5, EDGE_YEARS[1] + 0.5, color="0.85", zorder=-1)
+a1.set_ylabel("superficie (miles de ha)"); a1.set_title("Mayor perturbación por año y cobertura previa")
+a1.legend(fontsize=7, frameon=False)
+
+by_reg = dc.sum(1)
+by_reg_pct = pd.DataFrame(100 * by_reg / by_reg.sum(1, keepdims=True), index=NAMES, columns=COVER)
+left = np.zeros(NR)
+for g in order:
+    v = by_reg_pct[COVER[g]].values[::-1]
+    a2.barh(NAMES[::-1], v, left=left, color=COVER_COLORS[g])
+    left += v
+a2.set_xlim(0, 100); a2.set_xlabel("% de la superficie perturbada"); a2.set_title("Por región")
+plt.tight_layout(); plt.savefig(FIGS / "perturbacion_por_cobertura.png", dpi=200)
+
+cov_tab = pd.DataFrame(dc.sum((0, 1)) / 1e3, index=COVER, columns=["perturbado (kha)"])
+cov_tab["% de lo perturbado"] = 100 * cov_tab.iloc[:, 0] / cov_tab.iloc[:, 0].sum()
+cov_tab["% de esa cobertura en 2000"] = 100 * dc.sum((0, 1)) / (acc["valid_cov"][1:].sum(0) * HA)
+by_reg_pct.round(1).to_csv(OUT / "perturbacion_por_cobertura_region_pct.csv")
+cov_tab.round(1)
+
+# %% [markdown]
+# ### 3h. En qué terminó
+#
+# Cobertura dos años después de la perturbación, por cobertura previa (filas suman 100 %).
+# Solo perturbaciones hasta 2020, para que el año posterior caiga dentro de MapBiomas. La
+# diagonal es vegetación que se mantiene (cosecha y replantación, incendio con rebrote);
+# fuera de ella hay conversión.
+
+# %%
+tr = acc["trans"]
+keep = [g for g in order if tr[g].sum() > 0]
+tr_pct = pd.DataFrame(100 * tr[np.ix_(keep, order)] / tr[keep].sum(1, keepdims=True),
+                      index=[COVER[g] for g in keep], columns=[COVER[g] for g in order])
+tr_pct.insert(0, "n (kha)", tr[keep].sum(1) * HA / 1e3)
+tr_pct.round(1).to_csv(OUT / "transicion_post_perturbacion_pct.csv")
+tr_pct.round(1)
+
+# %% [markdown]
 # ## Archivos producidos
 #
 # | archivo | contenido |
 # |---|---|
 # | `data/landtrendr_chile/LT_Chile.vrt` | mosaico 30 m, 36 bandas con nombre |
-# | `analisis/stats.npz` | todas las estadísticas de la pasada (se reutiliza) |
-# | `analisis/resumen_regiones.csv` | superficie válida y perturbada por región |
+# | `analisis/stats_veg.npz` | todas las estadísticas de la pasada, con máscara MapBiomas (se reutiliza) |
+# | `analisis/resumen_regiones.csv` | superficie válida y perturbada por región, con y sin máscara |
+# | `analisis/cobertura_2000_pct.csv` | composición MapBiomas 2000 de cada región |
+# | `analisis/perturbacion_por_cobertura_region_pct.csv` | cobertura previa a la perturbación, por región |
+# | `analisis/transicion_post_perturbacion_pct.csv` | cobertura previa -> 2 años después |
 # | `analisis/pct_region_anio.csv` | % perturbado por región y año |
 # | `analisis/frecuencia_eventos_pct.csv` | n.º de eventos abruptos por píxel, por región |
 # | `analisis/*_960m.tif` | mapas gruesos: fracción perturbada, año mediano, magnitud media |
 # | `analisis/figs/*.png` | figuras de este notebook |
+#
+# Las máscaras y las capas de 30 m ya enmascaradas, un archivo por capa, más el zip para
+# compartir, las escribe `scripts/landtrendr_productos.py` en `data/landtrendr_chile/productos/`.
