@@ -122,6 +122,28 @@ def slope_aspect(elev: np.ndarray, res: float = 30.0) -> tuple[np.ndarray, np.nd
     return slope, np.where(slope < 0.5, np.nan, aspect)
 
 
+def load_dem(xc: float, yc: float, epsg: int) -> np.ndarray:
+    """Elevacion Copernicus GLO-30 remuestreada (bilineal) a la grilla nativa de Landsat de
+    la zona `epsg`, en una caja fija de 2 (T_HALF + HALO) + 1 pixeles centrada en el pixel
+    de la parcela. El pixel de la parcela queda en el centro del arreglo."""
+    from affine import Affine
+    from odc.geo.geobox import GeoBox
+    from scipy import ndimage
+    n_half = T_HALF + HALO
+    n = 2 * n_half + 1
+    gbox = GeoBox((n, n), Affine(30.0, 0.0, xc - n_half * 30.0 - 15.0,
+                                 0.0, -30.0, yc + n_half * 30.0 + 15.0), f"EPSG:{epsg}")
+    dem = _datacube().load(product="copernicus_dem_30", like=gbox, resampling="bilinear")
+    if dem.sizes.get("time", 0):
+        dem = dem.isel(time=0)
+    elev = dem["elevation"].values.astype(float)
+    elev = np.where(elev <= -1000, np.nan, elev)
+    if np.isnan(elev).any() and not np.isnan(elev).all():
+        elev = np.where(np.isnan(elev), ndimage.generic_filter(
+            np.nan_to_num(elev), np.nanmean, size=3, mode="nearest"), elev)
+    return elev
+
+
 def build_terrain(args) -> str:
     """Pendiente y aspecto de una parcela sobre la grilla nativa, con extension fija.
 
@@ -132,23 +154,7 @@ def build_terrain(args) -> str:
     f = terrain_file(work, pid, epsg)
     if f.exists():
         return str(f)
-    import datacube
-    from affine import Affine
-    from odc.geo.geobox import GeoBox
-    from scipy import ndimage
-    n_half = T_HALF + HALO
-    n = 2 * n_half + 1
-    gbox = GeoBox((n, n), Affine(30.0, 0.0, xc - n_half * 30.0 - 15.0,
-                                 0.0, -30.0, yc + n_half * 30.0 + 15.0), f"EPSG:{epsg}")
-    dc = _datacube()
-    dem = dc.load(product="copernicus_dem_30", like=gbox, resampling="bilinear")
-    if dem.sizes.get("time", 0):
-        dem = dem.isel(time=0)
-    elev = dem["elevation"].values.astype(float)
-    elev = np.where(elev <= -1000, np.nan, elev)
-    if np.isnan(elev).any() and not np.isnan(elev).all():
-        elev = np.where(np.isnan(elev), ndimage.generic_filter(
-            np.nan_to_num(elev), np.nanmean, size=3, mode="nearest"), elev)
+    elev = load_dem(xc, yc, epsg)
     slope, aspect = slope_aspect(elev)
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(".tmp.npz")
